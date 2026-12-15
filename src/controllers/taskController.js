@@ -103,6 +103,14 @@ function updateTask(req, res) {
       });
     }
 
+    if ('title' in updates && (typeof updates.title !== 'string' || updates.title.trim() === '')) {
+      return res.status(400).json({
+        success: false,
+        error: 'Validation error',
+        message: 'Task title must be a non-empty string'
+      });
+    }
+
     const updatedTask = taskService.updateTask(id, updates);
 
     if (!updatedTask) {
