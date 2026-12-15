@@ -148,8 +148,10 @@ function attachTaskEventListeners() {
   document.querySelectorAll('.delete-task').forEach(button => {
     button.addEventListener('click', (e) => {
       const taskId = e.target.closest('.task-card').dataset.id;
-      // PENDING IMPLEMENTATION: Delete feature is being built by team
-      showDeletePendingMessage();
+      const task = allTasks.find(t => t.id === taskId);
+      if (task) {
+        showDeleteConfirmation(task);
+      }
     });
   });
 }
@@ -209,43 +211,6 @@ async function updateTaskTitle(taskId, newTitle) {
     console.error('Error updating task:', error);
   }
 }
-
-/**
- * Show pending implementation message for delete feature
- * This prevents data loss while the team builds the delete feature
- */
-function showDeletePendingMessage() {
-  const message = `
-    ⏳ Delete Feature Pending Implementation
-    
-    This feature is being built by the team.
-    Your task data is safe and has not been deleted.
-    
-    Check back soon! 🚀
-  `;
-  alert(message);
-}
-
-/**
- * Delete task via API
- * NOTE: This function is disabled until the delete feature is implemented by the team
- * To enable, uncomment the code below and modify the delete button event listener
- */
-// async function deleteTaskItem(taskId) {
-//   try {
-//     const response = await fetch(`/api/tasks/${taskId}`, {
-//       method: 'DELETE'
-//     });
-//
-//     const result = await response.json();
-//
-//     if (result.success) {
-//       await loadTasks();
-//     }
-//   } catch (error) {
-//     console.error('Error deleting task:', error);
-//   }
-// }
 
 /**
  * Escape HTML to prevent XSS

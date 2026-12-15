@@ -546,7 +546,77 @@ footer {
 /* Add your modal/inline edit styles here */
 
 /* Feature 6: Task Delete Enhancements */
-/* Add your confirmation dialog styles here */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.modal.hidden {
+  display: none;
+}
+
+.modal-content {
+  width: 100%;
+  max-width: 420px;
+  padding: 24px;
+  border-radius: 10px;
+  background: white;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+  animation: slideIn 0.2s ease-out;
+}
+
+.modal-content h3 {
+  margin: 0 0 10px;
+  color: var(--text-color);
+}
+
+.modal-delete #deleteMessage {
+  margin: 0 0 20px;
+  line-height: 1.5;
+  color: #555;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: calc(100vw - 40px);
+  padding: 15px 20px;
+  border-radius: 5px;
+  background: #2ecc71;
+  color: white;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+  animation: slideIn 0.3s ease-out;
+}
+
+.toast.hidden {
+  display: none;
+}
+
+.btn-link {
+  border: none;
+  background: transparent;
+  color: white;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
 
 /* Feature 7: Status Toggle Enhancements */
 /* Add your animation and feedback styles here */
