@@ -542,6 +542,16 @@ footer {
 /* Feature 3: Priority Display Styling */
 /* Add your CSS for priority badges here */
 
+/* Feature 4: Priority Selector */
+.priority-selector {
+  padding: 4px 6px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 0.85em;
+  cursor: pointer;
+  background: #fff;
+}
+
 /* Feature 5: Task Edit Enhancements */
 /* Add your modal/inline edit styles here */
 
