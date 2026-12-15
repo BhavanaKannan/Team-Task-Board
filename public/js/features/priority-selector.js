@@ -48,24 +48,48 @@
  * - Both features modify the same task priority property
  */
 
-// TODO: Create a function to set up the priority selector
-// This function should run when the page loads
+const VALID_PRIORITIES = ['low', 'medium', 'high'];
+
+// Delegated on the list container because task cards are re-rendered on every load
 function setupPrioritySelector() {
-  // TODO: Listen for 'change' events on priority dropdown elements
-  // TODO: When user changes priority, get the task ID and new priority
-  // TODO: Send PUT request to API to update the task
-  // TODO: Handle the API response
-  // TODO: Refresh the task display if update was successful
+  const tasksList = document.getElementById('tasksList');
+  if (!tasksList) return;
+
+  tasksList.addEventListener('change', (e) => {
+    const select = e.target.closest('.priority-selector');
+    if (!select) return;
+
+    const taskId = select.dataset.taskId || select.closest('.task-card').dataset.id;
+    updateTaskPriority(taskId, select.value.toLowerCase());
+  });
 }
 
-// TODO: Create a function to update task priority via API
-// This function sends the new priority to the backend
 async function updateTaskPriority(taskId, newPriority) {
-  // TODO: Send PUT request to /api/tasks/{taskId}
-  // TODO: Send the new priority in the request body
-  // TODO: Check if response is successful
-  // TODO: If successful, reload the tasks to show updates
-  // TODO: If error, show error message to user
+  if (!VALID_PRIORITIES.includes(newPriority)) {
+    alert('Invalid priority: ' + newPriority);
+    return;
+  }
+
+  try {
+    const response = await fetch(`/api/tasks/${taskId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ priority: newPriority })
+    });
+
+    const result = await response.json();
+
+    if (response.ok && result.success) {
+      await loadTasks();
+    } else {
+      alert('Failed to update priority: ' + (result.message || 'Unknown error'));
+      await loadTasks();
+    }
+  } catch (error) {
+    console.error('Error updating task priority:', error);
+    alert('Failed to update priority');
+    await loadTasks();
+  }
 }
 
 // Make the setupPrioritySelector function run when the page loads

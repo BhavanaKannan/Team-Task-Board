@@ -47,6 +47,11 @@ function renderTasks(tasksToRender) {
           <span class="task-priority priority-${task.priority}">${task.priority.toUpperCase()}</span>
         </div>
         <div class="task-actions">
+          <select class="priority-selector" data-task-id="${task.id}" title="Change priority">
+            <option value="low" ${task.priority === 'low' ? 'selected' : ''}>Low</option>
+            <option value="medium" ${task.priority === 'medium' ? 'selected' : ''}>Medium</option>
+            <option value="high" ${task.priority === 'high' ? 'selected' : ''}>High</option>
+          </select>
           <button class="btn-icon toggle-status" title="Toggle status">
             ${task.status === 'done' ? '✓' : '○'}
           </button>
