@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Team Task Board - Learning Project</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>📋 Team Task Board</h1>
+      <p class="subtitle">A collaborative learning project - Build, Learn, and Contribute</p>
+    </header>
+
+    <main>
+      <!-- Statistics Section -->
+      <section class="stats-section" id="stats">
+        <div class="stat-card">
+          <span class="stat-label">Total Tasks</span>
+          <span class="stat-value" id="totalTasks">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Completed</span>
+          <span class="stat-value completed" id="completedTasks">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Remaining</span>
+          <span class="stat-value pending" id="remainingTasks">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Progress</span>
+          <span class="stat-value" id="progressPercent">0%</span>
+        </div>
+      </section>
+
+      <!-- Create Task Section -->
+      <section class="create-task-section">
+        <h2>Create New Task</h2>
+        <form id="taskForm" class="task-form">
+          <div class="form-group">
+            <input
+              type="text"
+              id="taskTitle"
+              placeholder="Enter task title"
+              required
+            >
+          </div>
+          <div class="form-group">
+            <textarea
+              id="taskDescription"
+              placeholder="Enter task description (optional)"
+              rows="3"
+            ></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Add Task</button>
+        </form>
+      </section>
+
+      <!-- Filter and Search Section -->
+      <section class="filter-section">
+        <div class="filter-group">
+          <label for="statusFilter">Filter by Status:</label>
+          <select id="statusFilter">
+            <option value="all">All Tasks</option>
+            <option value="todo">To Do</option>
+            <option value="done">Done</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Search tasks..."
+            class="search-input"
+          >
+        </div>
+      </section>
+
+      <!-- Tasks List Section -->
+      <section class="tasks-section">
+        <h2>Tasks List</h2>
+        <div id="tasksList" class="tasks-list">
+          <div class="empty-state">
+            <p>No tasks yet. Create one to get started! ✨</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>🚀 Built as a team learning project | Developed with Node.js, Express, and Git</p>
+    </footer>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script src="js/features/search.js"></script>
+  <script src="js/features/status-filter.js"></script>
+  <script src="js/features/priority-display.js"></script>
+  <script src="js/features/priority-selector.js"></script>
+  <script src="js/features/task-edit.js"></script>
+  <script src="js/features/task-delete.js"></script>
+  <script src="js/features/status-toggle.js"></script>
+</body>
+</html>
