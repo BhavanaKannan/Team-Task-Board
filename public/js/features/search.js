@@ -41,24 +41,63 @@
  * - Forgetting to call renderTasks() after getting results
  */
 
-// TODO: Create a function to set up the search feature
-// This function should run when the page loads
+let latestSearchRequest = 0;
+
 function setupSearch() {
-  // TODO: Get the search input element from HTML
-  // TODO: Listen for 'input' event on the search box
-  // TODO: When user types, call a function to perform the search
+  const searchInput = document.getElementById('searchInput');
+
+  if (!searchInput) {
+    console.error('Search input element was not found');
+    return;
+  }
+
+  searchInput.addEventListener('input', () => performSearch(searchInput.value));
 }
 
-// TODO: Create a function to perform the actual search
-// This function receives the search query as parameter
 async function performSearch(query) {
-  // TODO: If query is empty, show all tasks
-  // TODO: If query has text, fetch from API: /api/tasks/search/{query}
-  // TODO: Get the results from API response
-  // TODO: Also check the status filter and apply it too
-  // TODO: Call renderTasks() to show the filtered results
-  // TODO: Handle any errors that might occur
+  const requestId = ++latestSearchRequest;
+  const normalizedQuery = query.trim();
+  let matchingTasks = allTasks;
+
+  if (normalizedQuery) {
+    try {
+      const response = await fetch(
+        `/api/tasks/search/${encodeURIComponent(normalizedQuery)}`
+      );
+      const result = await response.json();
+
+      if (!response.ok || !result.success || !Array.isArray(result.data)) {
+        throw new Error(result.message || 'Search request failed');
+      }
+
+      matchingTasks = result.data;
+    } catch (error) {
+      if (requestId === latestSearchRequest) {
+        console.error('Error searching tasks:', error);
+        document.getElementById('tasksList').innerHTML =
+          '<div class="empty-state"><p>Search failed. Please try again.</p></div>';
+      }
+      return;
+    }
+  }
+
+  if (requestId !== latestSearchRequest) {
+    return;
+  }
+
+  const statusFilter = document.getElementById('statusFilter');
+  const selectedStatus = statusFilter ? statusFilter.value : 'all';
+
+  if (selectedStatus !== 'all') {
+    matchingTasks = matchingTasks.filter(task => task.status === selectedStatus);
+  }
+
+  const hasActiveFilters = normalizedQuery || selectedStatus !== 'all';
+  const emptyMessage = hasActiveFilters
+    ? 'Hurray no tasks! Enjoy your day Folks!'
+    : 'No tasks yet. Create one to get started! ✨';
+
+  renderTasks(matchingTasks, emptyMessage);
 }
 
-// Make the setupSearch function run when the page loads
 document.addEventListener('DOMContentLoaded', setupSearch);
