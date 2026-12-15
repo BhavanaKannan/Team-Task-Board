@@ -1,64 +1,68 @@
 /**
- * FEATURE: Task Search Functionality
+ * FEATURE: Task Search
  * Team Member: 1
- * 
- * GOAL: Create a search feature that filters tasks in real-time
- * 
- * WHAT YOU NEED TO DO:
- * 1. Find the search input element (id="searchInput") on the page
- * 2. Listen for when the user types in the search box (use 'input' event)
- * 3. When user types, send their query to the API endpoint: /api/tasks/search/{query}
- * 4. Display only the tasks that match the search
- * 5. If search is empty, show all tasks
- * 6. Make sure search is case-insensitive (covered by backend API)
- * 
- * ACCEPTANCE CRITERIA (Test these when done):
- * ✓ User can type in search box and results update instantly
- * ✓ Searching for "buy" shows tasks with "buy" in title or description
- * ✓ Search is case-insensitive (typing "BUY" shows same results as "buy")
- * ✓ Clearing search box shows all tasks again
- * ✓ Search works together with status filter
- * 
- * HINTS:
- * - The API endpoint exists at: GET /api/tasks/search/:query
- * - Use fetch() to call the API
- * - The API returns: { success: true, data: [...tasks] }
- * - Use renderTasks() function (from app.js) to display results
- * - The global array 'allTasks' contains all tasks
- * - Don't forget to handle the status filter too (check statusFilter element)
- * 
- * TESTING IN BROWSER:
- * 1. Create a task with title "Buy Groceries"
- * 2. Create another task with title "Write Report"
- * 3. Type "Buy" in search box → should show only first task
- * 4. Clear search box → should show both tasks
- * 5. Use status filter + search together → both should work
- * 
- * COMMON MISTAKES TO AVOID:
- * - Forgetting to trim() the search input
- * - Not using encodeURIComponent() for special characters
- * - Not checking if search input is empty
- * - Forgetting to call renderTasks() after getting results
+ *
+ * Filters the task list in real time as the user types.
+ *
+ * - Case-insensitive match on title or description
+ * - Debounced so the list does not re-render on every keystroke
+ * - Matches are highlighted in the cards (rendering lives in app.js)
+ * - Works together with the status filter: search is applied first, then status
+ * - Shortcuts: "/" focuses the search box, Esc clears it
+ *
+ * Search runs on the tasks already loaded in the browser, so results are
+ * instant and cannot arrive out of order. The equivalent server endpoint
+ * (GET /api/tasks/search/:query) remains available for other clients.
  */
 
-// TODO: Create a function to set up the search feature
-// This function should run when the page loads
-function setupSearch() {
-  // TODO: Get the search input element from HTML
-  // TODO: Listen for 'input' event on the search box
-  // TODO: When user types, call a function to perform the search
-}
+(function () {
+  'use strict';
 
-// TODO: Create a function to perform the actual search
-// This function receives the search query as parameter
-async function performSearch(query) {
-  // TODO: If query is empty, show all tasks
-  // TODO: If query has text, fetch from API: /api/tasks/search/{query}
-  // TODO: Get the results from API response
-  // TODO: Also check the status filter and apply it too
-  // TODO: Call renderTasks() to show the filtered results
-  // TODO: Handle any errors that might occur
-}
+  const SEARCH_DELAY_MS = 150;
 
-// Make the setupSearch function run when the page loads
-document.addEventListener('DOMContentLoaded', setupSearch);
+  function debounce(fn, delay) {
+    let timer = null;
+    return (...args) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => fn(...args), delay);
+    };
+  }
+
+  function setupSearch() {
+    const input = document.getElementById('searchInput');
+    if (!input) return;
+
+    const performSearch = debounce((query) => TaskBoard.setQuery(query), SEARCH_DELAY_MS);
+
+    input.addEventListener('input', () => performSearch(input.value));
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (input.value) {
+          e.preventDefault();
+          input.value = '';
+          TaskBoard.setQuery('');
+        } else {
+          input.blur();
+        }
+      } else if (e.key === 'ArrowDown') {
+        // Jump from the search box into the results.
+        const firstCard = document.querySelector('#tasksList .task-card');
+        if (firstCard) {
+          e.preventDefault();
+          firstCard.focus();
+        }
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (TaskBoard.isTypingTarget(e.target) || TaskBoard.isDialogOpen()) return;
+      e.preventDefault();
+      input.focus();
+      input.select();
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', setupSearch);
+})();

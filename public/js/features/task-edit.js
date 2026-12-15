@@ -1,99 +1,142 @@
 /**
- * FEATURE: Task Edit (Enhanced Modal Interface)
+ * FEATURE: Task Edit Modal
  * Team Member: 5
- * 
- * GOAL: Replace the ugly prompt() dialog with a nice edit modal
- * 
- * WHAT YOU NEED TO DO:
- * 1. Find where tasks are edited (currently uses prompt() in app.js)
- * 2. Create a better editing interface (modal dialog or inline form)
- * 3. Allow editing both title AND description (not just title)
- * 4. Add Save and Cancel buttons
- * 5. Validate that title is not empty before saving
- * 6. Show loading indicator while saving
- * 
- * ACCEPTANCE CRITERIA (Test these when done):
- * ✓ User can click Edit button on a task
- * ✓ Beautiful modal/dialog opens (not ugly prompt box)
- * ✓ User can edit both title and description
- * ✓ Title field is required (can't be empty)
- * ✓ Description field is optional
- * ✓ User can click Save to update or Cancel to close
- * ✓ After saving, the task updates immediately on the page
- * ✓ No page refresh needed
- * 
- * HINTS:
- * - Create a modal HTML structure in index.html (a div that looks like a dialog)
- * - Add two input fields: title input and description textarea
- * - Add Save and Cancel buttons
- * - Use CSS to style it nicely (use existing color variables)
- * - API endpoint: PUT /api/tasks/{taskId}
- * - Send JSON: { title: "new title", description: "new description" }
- * - You'll need to modify app.js edit button click handler
- * - Show/hide the modal using CSS (display: none/block or add class)
- * - Reload tasks after successful save using loadTasks()
- * 
- * TESTING IN BROWSER:
- * 1. Create a task
- * 2. Click the Edit button on the task
- * 3. Modal should open with current title and description
- * 4. Change the title and description
- * 5. Click Save → task should update on the page
- * 6. Click Edit again → should show the new values
- * 7. Try clearing title and clicking Save → should show error (title required)
- * 8. Click Cancel → modal should close without saving changes
- * 
- * COMMON MISTAKES TO AVOID:
- * - Forgetting to validate that title is not empty
- * - Not showing loading state while saving
- * - Not closing the modal after successful save
- * - Forgetting to refresh the display after update
- * - Not handling API errors gracefully
- * 
- * RELATIONSHIP WITH OTHER FEATURES:
- * - Edit feature is independent of other features
- * - Works alongside delete, priority, and status features
- * - All features update the same tasks data
+ *
+ * Replaces the browser prompt() with an accessible edit dialog.
+ *
+ * - Edit title, description, priority and status in one place
+ * - Title is required, with an inline error message
+ * - Save button shows a loading state; the dialog stays open on failure
+ * - Esc, Cancel, the close button or a backdrop click discard changes
+ * - Ctrl+Enter saves; focus returns to the task afterwards
+ * - Uses the native <dialog> element for focus trapping and Esc support
  */
 
-// TODO: Create a function to set up the edit feature
-// This function should run when the page loads
-function setupTaskEdit() {
-  // TODO: Listen for edit button clicks on task cards
-  // TODO: When edit button is clicked, open the modal with current task data
-  // TODO: Pre-fill title and description fields with current values
-  // TODO: Set up Save and Cancel button handlers
-}
+(function () {
+  'use strict';
 
-// TODO: Create a function to show the edit modal
-// This function receives the task data
-function showEditModal(task) {
-  // TODO: Get the modal element from HTML
-  // TODO: Fill the title field with task.title
-  // TODO: Fill the description field with task.description
-  // TODO: Set up the Save button to call updateTask with this task ID
-  // TODO: Show the modal (remove hidden class or set display to block)
-}
+  let currentTaskId = null;
+  let saving = false;
 
-// TODO: Create a function to close the edit modal
-function closeEditModal() {
-  // TODO: Hide the modal (add hidden class or set display to none)
-  // TODO: Clear the form fields
-}
+  const el = {};
 
-// TODO: Create a function to save the edited task
-// This function should send the new data to the API
-async function updateTask(taskId) {
-  // TODO: Get the new title from the title input field
-  // TODO: Get the new description from the description textarea
-  // TODO: Validate that title is not empty
-  // TODO: Show loading indicator
-  // TODO: Send PUT request to /api/tasks/{taskId}
-  // TODO: Send the new title and description in request body
-  // TODO: If successful, close modal and reload tasks
-  // TODO: If error, show error message to user
-  // TODO: Hide loading indicator
-}
+  function showFieldError(message) {
+    el.titleError.textContent = message;
+    el.title.setAttribute('aria-invalid', message ? 'true' : 'false');
+    el.title.closest('.field').classList.toggle('has-error', Boolean(message));
+  }
 
-// Make the setupTaskEdit function run when the page loads
-document.addEventListener('DOMContentLoaded', setupTaskEdit);
+  function showEditModal(task) {
+    currentTaskId = task.id;
+    el.title.value = task.title;
+    el.description.value = task.description;
+    el.priority.value = task.priority;
+    el.status.value = task.status;
+    showFieldError('');
+    el.formError.textContent = '';
+    el.modal.showModal();
+    el.title.focus();
+    el.title.select();
+  }
+
+  function closeEditModal() {
+    if (el.modal.open) el.modal.close();
+  }
+
+  async function saveTask() {
+    if (saving || !currentTaskId) return;
+    const task = TaskBoard.findTask(currentTaskId);
+    if (!task) {
+      closeEditModal();
+      TaskBoard.toast('This task no longer exists', { type: 'error' });
+      return;
+    }
+
+    const title = el.title.value.trim();
+    if (!title) {
+      showFieldError('Title can’t be empty.');
+      el.title.focus();
+      return;
+    }
+
+    const changes = {};
+    const description = el.description.value.trim();
+    if (title !== task.title) changes.title = title;
+    if (description !== task.description) changes.description = description;
+    if (el.priority.value !== task.priority) changes.priority = el.priority.value;
+    if (el.status.value !== task.status) changes.status = el.status.value;
+
+    if (Object.keys(changes).length === 0) {
+      closeEditModal();
+      return;
+    }
+
+    saving = true;
+    el.formError.textContent = '';
+    TaskBoard.setButtonLoading(el.saveButton, true, 'Saving…');
+    try {
+      const result = await TaskBoard.api(`/api/tasks/${encodeURIComponent(task.id)}`, {
+        method: 'PUT',
+        body: changes
+      });
+      TaskBoard.replaceTask(result.data);
+      TaskBoard.state.flash = { id: task.id, className: 'is-updated' };
+      closeEditModal();
+      TaskBoard.render();
+      TaskBoard.toast('Task updated', { type: 'success' });
+    } catch (error) {
+      el.formError.textContent = error.message;
+      if (error.status === 404) {
+        closeEditModal();
+        TaskBoard.loadTasks();
+      }
+    } finally {
+      saving = false;
+      TaskBoard.setButtonLoading(el.saveButton, false);
+    }
+  }
+
+  function setupTaskEdit() {
+    el.modal = document.getElementById('editModal');
+    el.form = document.getElementById('editForm');
+    el.title = document.getElementById('editTitle');
+    el.titleError = document.getElementById('editTitleError');
+    el.description = document.getElementById('editDescription');
+    el.priority = document.getElementById('editPriority');
+    el.status = document.getElementById('editStatus');
+    el.formError = document.getElementById('editFormError');
+    el.saveButton = document.getElementById('editSaveButton');
+    if (!el.modal) return;
+
+    el.form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      saveTask();
+    });
+
+    el.form.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        saveTask();
+      }
+    });
+
+    el.title.addEventListener('input', () => {
+      if (el.title.value.trim()) showFieldError('');
+    });
+
+    // Don't let Esc discard the dialog mid-save.
+    el.modal.addEventListener('cancel', (e) => {
+      if (saving) e.preventDefault();
+    });
+
+    el.modal.addEventListener('close', () => {
+      const id = currentTaskId;
+      currentTaskId = null;
+      if (id) TaskBoard.focusTask(id);
+    });
+
+    TaskBoard.actions.edit = (task) => showEditModal(task);
+  }
+
+  document.addEventListener('DOMContentLoaded', setupTaskEdit);
+})();
