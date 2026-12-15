@@ -16,5 +16,23 @@
     "priority": "medium",
     "createdAt": "2026-12-15T07:36:56.786Z",
     "updatedAt": "2026-12-15T07:36:56.786Z"
+  },
+  {
+    "id": "9cf6bdf6-1f9c-4d24-8dd3-9dde3dfd19fb",
+    "title": "Buy groceries",
+    "description": "Milk, Eggs",
+    "status": "todo",
+    "priority": "medium",
+    "createdAt": "2026-12-15T09:52:01.502Z",
+    "updatedAt": "2026-12-15T09:52:01.502Z"
+  },
+  {
+    "id": "0b41db67-0ee6-4992-b55f-714548b9649f",
+    "title": "Doctor's Appointment",
+    "description": "Medicines, Consultation",
+    "status": "todo",
+    "priority": "medium",
+    "createdAt": "2026-12-15T09:54:54.218Z",
+    "updatedAt": "2026-12-15T10:04:10.601Z"
   }
 ]
