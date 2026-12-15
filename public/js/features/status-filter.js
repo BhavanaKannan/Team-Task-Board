@@ -45,24 +45,27 @@
  * - If both search and filter are active, apply search first, then filter
  */
 
-// TODO: Create a function to set up the status filter
-// This function should run when the page loads
 function setupStatusFilter() {
-  // TODO: Get the status filter dropdown element from HTML
-  // TODO: Listen for 'change' event on the dropdown
-  // TODO: When user changes the dropdown, call a function to filter tasks
+  const statusFilter = document.getElementById('statusFilter');
+
+  if (!statusFilter) {
+    console.error('Status filter element was not found');
+    return;
+  }
+
+  statusFilter.addEventListener('change', () => performStatusFilter(statusFilter.value));
 }
 
-// TODO: Create a function to perform the filtering
-// This function receives the selected status as parameter
 async function performStatusFilter(selectedStatus) {
-  // TODO: If selectedStatus is "all", show allTasks (all tasks)
-  // TODO: Otherwise, filter tasks where task.status equals selectedStatus
-  // TODO: Get current search query (if any) from search input
-  // TODO: Apply search filter first (if any search text exists)
-  // TODO: Then apply status filter to those results
-  // TODO: Call renderTasks() to show the filtered results
+  const searchInput = document.getElementById('searchInput');
+  const query = searchInput ? searchInput.value : '';
+  const statusFilter = document.getElementById('statusFilter');
+
+  if (statusFilter && statusFilter.value !== selectedStatus) {
+    statusFilter.value = selectedStatus;
+  }
+
+  await performSearch(query);
 }
 
-// Make the setupStatusFilter function run when the page loads
 document.addEventListener('DOMContentLoaded', setupStatusFilter);

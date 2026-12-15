@@ -20,7 +20,12 @@ async function loadTasks() {
 
     if (result.success) {
       allTasks = result.data;
-      renderTasks(allTasks);
+      if (typeof performSearch === 'function') {
+        const searchInput = document.getElementById('searchInput');
+        await performSearch(searchInput ? searchInput.value : '');
+      } else {
+        renderTasks(allTasks);
+      }
       updateStats();
     }
   } catch (error) {
@@ -31,11 +36,11 @@ async function loadTasks() {
 /**
  * Render tasks to the DOM
  */
-function renderTasks(tasksToRender) {
+function renderTasks(tasksToRender, emptyMessage = 'No tasks yet. Create one to get started! ✨') {
   const tasksList = document.getElementById('tasksList');
 
   if (tasksToRender.length === 0) {
-    tasksList.innerHTML = '<div class="empty-state"><p>No tasks yet. Create one to get started! ✨</p></div>';
+    tasksList.innerHTML = `<div class="empty-state"><p>${escapeHtml(emptyMessage)}</p></div>`;
     return;
   }
 
