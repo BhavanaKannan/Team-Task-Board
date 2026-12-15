@@ -144,8 +144,14 @@ footer {
   flex-direction: column;
 }
 
+.form-group label {
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
 .form-group input,
-.form-group textarea {
+.form-group textarea,
+.form-group select {
   padding: 12px 15px;
   border: 2px solid var(--border-color);
   border-radius: 5px;
@@ -155,7 +161,8 @@ footer {
 }
 
 .form-group input:focus,
-.form-group textarea:focus {
+.form-group textarea:focus,
+.form-group select:focus {
   outline: none;
   border-color: var(--primary-color);
   box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
@@ -304,6 +311,11 @@ footer {
 .task-priority.priority-high {
   background-color: rgba(231, 76, 60, 0.2);
   color: var(--priority-high);
+}
+
+.task-priority.priority-unknown {
+  background-color: var(--light-gray);
+  color: var(--dark-gray);
 }
 
 /* Task Actions */

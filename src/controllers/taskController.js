@@ -32,7 +32,7 @@ function getAllTasks(req, res) {
  */
 function createTask(req, res) {
   try {
-    const { title, description } = req.body;
+    const { title, description, priority = 'medium' } = req.body;
 
     // Validation
     if (!title || typeof title !== 'string' || title.trim() === '') {
@@ -43,7 +43,15 @@ function createTask(req, res) {
       });
     }
 
-    const newTask = taskService.createTask(title, description);
+    if (!['low', 'medium', 'high'].includes(priority)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Validation error',
+        message: "Priority must be 'low', 'medium', or 'high'"
+      });
+    }
+
+    const newTask = taskService.createTask(title, description, priority);
     res.status(201).json({
       success: true,
       data: newTask,

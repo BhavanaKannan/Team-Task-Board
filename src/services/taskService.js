@@ -56,11 +56,15 @@ function saveTasks(tasks) {
  * Create a new task
  * @param {string} title - Task title
  * @param {string} description - Task description
+ * @param {string} priority - Task priority ('low', 'medium', or 'high')
  * @returns {Object} The created task
  */
-function createTask(title, description = '') {
+function createTask(title, description = '', priority = 'medium') {
   if (!title || typeof title !== 'string' || title.trim() === '') {
     throw new Error('Task title is required and must be a non-empty string');
+  }
+  if (!['low', 'medium', 'high'].includes(priority)) {
+    throw new Error("Task priority must be 'low', 'medium', or 'high'");
   }
 
   const tasks = getAllTasks();
@@ -69,7 +73,7 @@ function createTask(title, description = '') {
     title: title.trim(),
     description: description.trim(),
     status: 'todo', // 'todo' or 'done'
-    priority: 'medium', // 'low', 'medium', 'high'
+    priority,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString()
   };

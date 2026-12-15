@@ -44,7 +44,7 @@ function renderTasks(tasksToRender) {
       <div class="task-header">
         <div class="task-title-section">
           <h3 class="task-title">${escapeHtml(task.title)}</h3>
-          <span class="task-priority priority-${task.priority}">${task.priority.toUpperCase()}</span>
+          ${renderPriorityBadge(task.priority)}
         </div>
         <div class="task-actions">
           <button class="btn-icon toggle-status" title="Toggle status">
@@ -95,6 +95,7 @@ document.getElementById('taskForm').addEventListener('submit', async (e) => {
 
   const title = document.getElementById('taskTitle').value.trim();
   const description = document.getElementById('taskDescription').value.trim();
+  const priority = document.getElementById('taskPriority').value;
 
   if (!title) {
     alert('Please enter a task title');
@@ -105,7 +106,7 @@ document.getElementById('taskForm').addEventListener('submit', async (e) => {
     const response = await fetch('/api/tasks', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title, description })
+      body: JSON.stringify({ title, description, priority })
     });
 
     const result = await response.json();
@@ -113,6 +114,7 @@ document.getElementById('taskForm').addEventListener('submit', async (e) => {
     if (result.success) {
       document.getElementById('taskTitle').value = '';
       document.getElementById('taskDescription').value = '';
+      document.getElementById('taskPriority').value = '';
       await loadTasks();
     } else {
       alert('Error: ' + result.message);
