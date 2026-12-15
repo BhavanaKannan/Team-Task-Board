@@ -45,24 +45,31 @@
  * - If both search and filter are active, apply search first, then filter
  */
 
-// TODO: Create a function to set up the status filter
-// This function should run when the page loads
 function setupStatusFilter() {
-  // TODO: Get the status filter dropdown element from HTML
-  // TODO: Listen for 'change' event on the dropdown
-  // TODO: When user changes the dropdown, call a function to filter tasks
+  const statusFilter = document.getElementById('statusFilter');
+  const searchInput = document.getElementById('searchInput');
+
+  statusFilter.addEventListener('change', () => {
+    performStatusFilter(statusFilter.value);
+  });
+
+  searchInput.addEventListener('input', () => {
+    performStatusFilter(statusFilter.value);
+  });
 }
 
-// TODO: Create a function to perform the filtering
-// This function receives the selected status as parameter
 async function performStatusFilter(selectedStatus) {
-  // TODO: If selectedStatus is "all", show allTasks (all tasks)
-  // TODO: Otherwise, filter tasks where task.status equals selectedStatus
-  // TODO: Get current search query (if any) from search input
-  // TODO: Apply search filter first (if any search text exists)
-  // TODO: Then apply status filter to those results
-  // TODO: Call renderTasks() to show the filtered results
+  const query = document.getElementById('searchInput').value.trim().toLowerCase();
+  const matchingSearch = query
+    ? allTasks.filter(task =>
+        `${task.title} ${task.description || ''}`.toLowerCase().includes(query)
+      )
+    : allTasks;
+  const matchingStatus = selectedStatus === 'all'
+    ? matchingSearch
+    : matchingSearch.filter(task => task.status === selectedStatus);
+
+  renderTasks(matchingStatus);
 }
 
-// Make the setupStatusFilter function run when the page loads
 document.addEventListener('DOMContentLoaded', setupStatusFilter);
