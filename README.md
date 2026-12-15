@@ -147,9 +147,9 @@ All endpoints are **complete and ready** for your frontend team to use:
 |--------|----------|---------|
 | `GET` | `/api/health` | Server health check |
 | `GET` | `/api/tasks` | Get all tasks |
-| `POST` | `/api/tasks` | Create new task |
+| `POST` | `/api/tasks` | Create new task (`title`, optional `description`, optional `priority`) |
 | `GET` | `/api/tasks/:id` | Get specific task by ID |
-| `PUT` | `/api/tasks/:id` | Update task (title, status, priority) |
+| `PUT` | `/api/tasks/:id` | Update task (title, description, status, priority — validated) |
 | `DELETE` | `/api/tasks/:id` | Delete task |
 | `GET` | `/api/tasks/search/:query` | Search tasks by title/description |
 | `GET` | `/api/tasks/stats` | Get task statistics (total, completed, etc.) |

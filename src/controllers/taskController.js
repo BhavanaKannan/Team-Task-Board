@@ -1,12 +1,43 @@
 /**
  * Task Controller
- * 
+ *
  * This controller handles HTTP requests and responses.
  * It calls the task service to perform business logic,
  * then sends back formatted responses to the client.
  */
 
 const taskService = require('../services/taskService');
+
+/**
+ * Send a consistent error response. Validation errors become 400s with the
+ * validation message; anything else is logged and becomes a generic 500.
+ */
+function sendError(res, error, fallbackLabel) {
+  if (error instanceof taskService.ValidationError) {
+    return res.status(400).json({
+      success: false,
+      error: 'Validation error',
+      message: error.message
+    });
+  }
+
+  console.error(`${fallbackLabel}:`, error);
+  return res.status(500).json({
+    success: false,
+    error: fallbackLabel,
+    message: process.env.NODE_ENV === 'production'
+      ? 'An unexpected error occurred'
+      : error.message
+  });
+}
+
+function sendNotFound(res, id) {
+  return res.status(404).json({
+    success: false,
+    error: 'Task not found',
+    message: `No task with ID: ${id}`
+  });
+}
 
 /**
  * GET /api/tasks - Retrieve all tasks
@@ -19,11 +50,7 @@ function getAllTasks(req, res) {
       data: tasks
     });
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: 'Failed to retrieve tasks',
-      message: error.message
-    });
+    sendError(res, error, 'Failed to retrieve tasks');
   }
 }
 
@@ -32,29 +59,15 @@ function getAllTasks(req, res) {
  */
 function createTask(req, res) {
   try {
-    const { title, description } = req.body;
-
-    // Validation
-    if (!title || typeof title !== 'string' || title.trim() === '') {
-      return res.status(400).json({
-        success: false,
-        error: 'Validation error',
-        message: 'Task title is required and must be a non-empty string'
-      });
-    }
-
-    const newTask = taskService.createTask(title, description);
+    const { title, description, priority } = req.body || {};
+    const newTask = taskService.createTask(title, description, priority);
     res.status(201).json({
       success: true,
       data: newTask,
       message: 'Task created successfully'
     });
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: 'Failed to create task',
-      message: error.message
-    });
+    sendError(res, error, 'Failed to create task');
   }
 }
 
@@ -67,11 +80,7 @@ function getTaskById(req, res) {
     const task = taskService.getTaskById(id);
 
     if (!task) {
-      return res.status(404).json({
-        success: false,
-        error: 'Task not found',
-        message: `No task with ID: ${id}`
-      });
+      return sendNotFound(res, id);
     }
 
     res.status(200).json({
@@ -79,11 +88,7 @@ function getTaskById(req, res) {
       data: task
     });
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: 'Failed to retrieve task',
-      message: error.message
-    });
+    sendError(res, error, 'Failed to retrieve task');
   }
 }
 
@@ -95,7 +100,8 @@ function updateTask(req, res) {
     const { id } = req.params;
     const updates = req.body;
 
-    if (Object.keys(updates).length === 0) {
+    if (!updates || typeof updates !== 'object' || Array.isArray(updates) ||
+        Object.keys(updates).length === 0) {
       return res.status(400).json({
         success: false,
         error: 'Validation error',
@@ -106,11 +112,7 @@ function updateTask(req, res) {
     const updatedTask = taskService.updateTask(id, updates);
 
     if (!updatedTask) {
-      return res.status(404).json({
-        success: false,
-        error: 'Task not found',
-        message: `No task with ID: ${id}`
-      });
+      return sendNotFound(res, id);
     }
 
     res.status(200).json({
@@ -119,11 +121,7 @@ function updateTask(req, res) {
       message: 'Task updated successfully'
     });
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: 'Failed to update task',
-      message: error.message
-    });
+    sendError(res, error, 'Failed to update task');
   }
 }
 
@@ -136,11 +134,7 @@ function deleteTask(req, res) {
     const deleted = taskService.deleteTask(id);
 
     if (!deleted) {
-      return res.status(404).json({
-        success: false,
-        error: 'Task not found',
-        message: `No task with ID: ${id}`
-      });
+      return sendNotFound(res, id);
     }
 
     res.status(200).json({
@@ -148,11 +142,7 @@ function deleteTask(req, res) {
       message: 'Task deleted successfully'
     });
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: 'Failed to delete task',
-      message: error.message
-    });
+    sendError(res, error, 'Failed to delete task');
   }
 }
 
@@ -170,11 +160,7 @@ function searchTasks(req, res) {
       count: results.length
     });
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: 'Failed to search tasks',
-      message: error.message
-    });
+    sendError(res, error, 'Failed to search tasks');
   }
 }
 
@@ -185,7 +171,7 @@ function filterByStatus(req, res) {
   try {
     const { status } = req.params;
 
-    if (!['todo', 'done'].includes(status)) {
+    if (!taskService.STATUSES.includes(status)) {
       return res.status(400).json({
         success: false,
         error: 'Invalid status',
@@ -201,11 +187,7 @@ function filterByStatus(req, res) {
       count: results.length
     });
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: 'Failed to filter tasks',
-      message: error.message
-    });
+    sendError(res, error, 'Failed to filter tasks');
   }
 }
 
@@ -220,11 +202,7 @@ function getStats(req, res) {
       data: stats
     });
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: 'Failed to get statistics',
-      message: error.message
-    });
+    sendError(res, error, 'Failed to get statistics');
   }
 }
 

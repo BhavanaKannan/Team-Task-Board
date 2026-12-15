@@ -17,8 +17,10 @@ const taskRoutes = require('./routes/taskRoutes');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+app.disable('x-powered-by');
+
 // Middleware
-app.use(express.json());
+app.use(express.json({ limit: '100kb' }));
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
 // API Routes
@@ -48,12 +50,25 @@ app.use((req, res) => {
 });
 
 // Error handling middleware
+// Honors client-error statuses set by middleware (e.g. 400 for malformed JSON,
+// 413 for oversized bodies) instead of reporting every failure as a 500.
+// eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
-  console.error('Server error:', err);
-  res.status(500).json({
+  const status = err.status || err.statusCode || 500;
+  const isClientError = status >= 400 && status < 500;
+
+  if (!isClientError) {
+    console.error('Server error:', err);
+  }
+
+  res.status(status).json({
     success: false,
-    error: 'Internal Server Error',
-    message: err.message
+    error: isClientError ? 'Bad Request' : 'Internal Server Error',
+    message: err.type === 'entity.parse.failed'
+      ? 'Request body is not valid JSON'
+      : (isClientError || process.env.NODE_ENV !== 'production')
+        ? err.message
+        : 'An unexpected error occurred'
   });
 });
 

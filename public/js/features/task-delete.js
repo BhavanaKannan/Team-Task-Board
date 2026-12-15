@@ -1,108 +1,131 @@
 /**
- * FEATURE: Task Delete (Enhanced with Confirmation Modal)
+ * FEATURE: Task Delete with Confirmation and Undo
  * Team Member: 6
- * 
- * GOAL: Replace the ugly confirm() dialog with a beautiful confirmation modal
- * 
- * WHAT YOU NEED TO DO:
- * 1. Find where tasks are deleted (currently uses confirm() in app.js)
- * 2. Create a beautiful confirmation modal dialog
- * 3. Show the task title in the confirmation message
- * 4. Add Delete and Cancel buttons
- * 5. BONUS: Implement undo feature (keep deleted task for 5 seconds)
- * 
- * ACCEPTANCE CRITERIA (Test these when done):
- * ✓ User can click Delete button on a task
- * ✓ Beautiful confirmation modal opens (not ugly confirm box)
- * ✓ Modal shows the task title being deleted
- * ✓ User can click Delete to confirm or Cancel to close
- * ✓ After confirming, the task is deleted from the page
- * ✓ No page refresh needed
- * ✓ BONUS: "Undo" message appears for 5 seconds after deletion
- * ✓ BONUS: User can click Undo to restore the task
- * 
- * HINTS:
- * - Create a modal HTML structure in index.html
- * - Modal should show: "Are you sure you want to delete [TASK TITLE]?"
- * - Add Delete and Cancel buttons
- * - Add a toast/notification area for undo message
- * - API endpoint: DELETE /api/tasks/{taskId}
- * - For undo feature: store deleted task in a variable, wait 5 seconds
- * - You'll need to modify app.js delete button click handler
- * - Show/hide modal using CSS (display: none/block or add class)
- * - Reload tasks after successful delete using loadTasks()
- * 
- * TESTING IN BROWSER:
- * 1. Create a task
- * 2. Click the Delete button on the task
- * 3. Confirmation modal should open showing task title
- * 4. Click Cancel → modal closes, task remains
- * 5. Click Delete button again
- * 6. Click Delete on confirmation → task should disappear
- * 7. BONUS: Undo message should appear for 5 seconds
- * 8. BONUS: Click Undo within 5 seconds → task should come back
- * 
- * COMMON MISTAKES TO AVOID:
- * - Forgetting to show the task title in the message
- * - Not closing the modal after deleting
- * - Not refreshing the display after deletion
- * - Undo feature: not resetting timer when creating new one
- * - Not handling API errors gracefully
- * 
- * RELATIONSHIP WITH OTHER FEATURES:
- * - Delete feature is independent of other features
- * - Works alongside edit, priority, and status features
- * - All features update the same tasks data
+ *
+ * - A confirmation dialog names the task being deleted
+ * - After confirming, the task disappears immediately and an "Undo" toast
+ *   is shown for UNDO_WINDOW_MS
+ * - The DELETE request is only sent when the undo window ends, so Undo is
+ *   lossless: the task keeps its id, dates and status
+ * - If the page is closed during the undo window, pending deletes are sent
+ *   with fetch keepalive so they still complete
+ * - If the delete fails, the task reappears and an error toast is shown
  */
 
-// TODO: Create a function to set up the delete feature
-// This function should run when the page loads
-function setupTaskDelete() {
-  // TODO: Listen for delete button clicks on task cards
-  // TODO: When delete button is clicked, show confirmation modal
-  // TODO: Pass the task ID and task title to the confirmation modal
-}
+(function () {
+  'use strict';
 
-// TODO: Create a function to show the delete confirmation modal
-// This function receives the task (or task ID and title)
-function showDeleteConfirmation(task) {
-  // TODO: Get the modal element from HTML
-  // TODO: Update the modal message to show the task title
-  // TODO: Set up the Delete button to call deleteTask with this task ID
-  // TODO: Show the modal (remove hidden class or set display to block)
-}
+  const UNDO_WINDOW_MS = 6000;
 
-// TODO: Create a function to close the delete confirmation modal
-function closeDeleteConfirmation() {
-  // TODO: Hide the modal (add hidden class or set display to none)
-}
+  /** taskId -> { commit: Function } for deletes waiting on the undo window. */
+  const pending = new Map();
 
-// TODO: Create a function to delete the task
-// This function sends a delete request to the API
-async function deleteTask(taskId) {
-  // TODO: Send DELETE request to /api/tasks/{taskId}
-  // TODO: If successful, close modal and reload tasks
-  // TODO: Show undo notification with 5-second timer
-  // TODO: If error, show error message to user
-}
+  let el = {};
+  let taskToDelete = null;
 
-// BONUS: Implement undo feature
-// TODO: Create a function to show undo notification
-// This notification should appear after deletion with an Undo button
-function showUndoNotification(taskId, deletedTask) {
-  // TODO: Display an "Undo" message in a notification area
-  // TODO: Set a 5-second timer
-  // TODO: If user clicks Undo before 5 seconds, restore the task
-  // TODO: After 5 seconds, permanently delete the task
-}
+  function showDeleteConfirmation(task) {
+    taskToDelete = task;
+    el.title.textContent = task.title;
+    el.modal.returnValue = '';
+    el.modal.showModal();
+  }
 
-// BONUS: Implement restore task function
-// This function restores a previously deleted task
-async function restoreTask(taskId, taskData) {
-  // TODO: Send POST request to recreate the task
-  // TODO: Or implement a restore endpoint on the backend
-  // TODO: Reload tasks to show the restored task
-}
+  async function sendDelete(taskId, { keepalive = false } = {}) {
+    return TaskBoard.api(`/api/tasks/${encodeURIComponent(taskId)}`, { method: 'DELETE', keepalive });
+  }
 
-// Make the setupTaskDelete function run when the page loads
-document.addEventListener('DOMContentLoaded', setupTaskDelete);
+  function restoreTask(taskId) {
+    TaskBoard.state.hiddenIds.delete(taskId);
+    TaskBoard.state.flash = { id: taskId, className: 'is-new' };
+    TaskBoard.render();
+  }
+
+  function deleteTask(task) {
+    const { state } = TaskBoard;
+    state.hiddenIds.add(task.id);
+    TaskBoard.render();
+
+    let committed = false;
+    async function commit() {
+      if (committed) return;
+      committed = true;
+      pending.delete(task.id);
+      try {
+        await sendDelete(task.id);
+        state.tasks = state.tasks.filter(t => t.id !== task.id);
+        state.hiddenIds.delete(task.id);
+        TaskBoard.render();
+      } catch (error) {
+        if (error.status === 404) {
+          // Already gone on the server: treat as success.
+          state.tasks = state.tasks.filter(t => t.id !== task.id);
+          state.hiddenIds.delete(task.id);
+          TaskBoard.render();
+          return;
+        }
+        restoreTask(task.id);
+        TaskBoard.toast(`Couldn’t delete “${task.title}”: ${error.message}`, { type: 'error' });
+      }
+    }
+
+    pending.set(task.id, { commit });
+
+    TaskBoard.toast(`Deleted “${task.title}”`, {
+      type: 'info',
+      duration: UNDO_WINDOW_MS,
+      actionLabel: 'Undo',
+      onAction: () => {
+        committed = true;
+        pending.delete(task.id);
+        restoreTask(task.id);
+        TaskBoard.focusTask(task.id);
+      },
+      onClose: (reason) => {
+        if (reason !== 'action') commit();
+      }
+    });
+  }
+
+  /** Move focus to a neighbouring card so keyboard users don't lose their place. */
+  function focusNeighbour(taskId) {
+    const cards = Array.from(document.querySelectorAll('#tasksList .task-card'));
+    const index = cards.findIndex(c => c.dataset.id === taskId);
+    const neighbour = cards[index + 1] || cards[index - 1];
+    return neighbour ? neighbour.dataset.id : null;
+  }
+
+  function setupTaskDelete() {
+    el = {
+      modal: document.getElementById('deleteModal'),
+      title: document.getElementById('deleteTaskTitle')
+    };
+    if (!el.modal) return;
+
+    el.modal.addEventListener('close', () => {
+      const task = taskToDelete;
+      taskToDelete = null;
+      if (!task) return;
+
+      if (el.modal.returnValue === 'confirm') {
+        const nextId = focusNeighbour(task.id);
+        deleteTask(task);
+        if (nextId) TaskBoard.focusTask(nextId);
+        else document.getElementById('tasksHeading').focus();
+      } else {
+        TaskBoard.focusTask(task.id);
+      }
+    });
+
+    // Flush pending deletes if the user leaves during the undo window.
+    window.addEventListener('pagehide', () => {
+      pending.forEach((_, taskId) => {
+        sendDelete(taskId, { keepalive: true }).catch(() => {});
+      });
+      pending.clear();
+    });
+
+    TaskBoard.actions.delete = (task) => showDeleteConfirmation(task);
+  }
+
+  document.addEventListener('DOMContentLoaded', setupTaskDelete);
+})();
