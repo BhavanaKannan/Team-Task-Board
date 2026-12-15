@@ -178,35 +178,12 @@ async function toggleTaskStatus(taskId, currentStatus) {
 }
 
 /**
- * Edit task (open edit dialog)
+ * Edit task (open edit modal from task-edit.js)
  */
 function editTask(taskId) {
   const task = allTasks.find(t => t.id === taskId);
-  const newTitle = prompt('Edit task title:', task.title);
-
-  if (newTitle && newTitle.trim()) {
-    updateTaskTitle(taskId, newTitle.trim());
-  }
-}
-
-/**
- * Update task title via API
- */
-async function updateTaskTitle(taskId, newTitle) {
-  try {
-    const response = await fetch(`/api/tasks/${taskId}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title: newTitle })
-    });
-
-    const result = await response.json();
-
-    if (result.success) {
-      await loadTasks();
-    }
-  } catch (error) {
-    console.error('Error updating task:', error);
+  if (task) {
+    showEditModal(task);
   }
 }
 
