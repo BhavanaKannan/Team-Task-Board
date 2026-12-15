@@ -80,6 +80,11 @@ footer {
   border-top: 1px solid var(--border-color);
 }
 
+.blue-alien {
+  display: inline-block;
+  filter: hue-rotate(110deg) saturate(2);
+}
+
 /* ==================== Statistics Section ==================== */
 
 .stats-section {
