@@ -1,334 +1,609 @@
-# Team Task Board
+# 🚀 Team Task Board - Learning Project
 
-A beginner-friendly application for learning JavaScript, Node.js, VS Code, GitHub Copilot, and Git collaboration.
+A beginner-friendly, production-ready full-stack application for learning JavaScript, Node.js, Express, Git collaboration, and professional development practices. Each of your 7 team members builds one feature independently, then merges contributions through Git workflow.
 
-Build a working foundation together, develop features in teams, and combine contributions through pull requests, code reviews, and merges.
+**Perfect for**: Learning full-stack development, Git collaboration, real-world coding practices, and teamwork.
 
-## About the Application
+---
 
-The Team Task Board lets users add and view tasks.
+## 📖 Table of Contents
 
-Each task contains:
-- A unique ID.
-- A title.
-- A status: `todo` or `done`.
+| For | Read This | Time |
+|-----|-----------|------|
+| **Quick Setup** | [⚡ Quick Start](#-quick-start-2-minutes) | 2 min |
+| **Understanding Project** | [🏗️ Architecture](#-architecture-overview) + [📁 Structure](#-project-structure) | 10 min |
+| **Team Member** | [👥 For Each Team Member](#-for-each-team-member) + [FEATURES.md](FEATURES.md) | 20 min |
+| **Team Lead** | [👨‍💼 For Team Lead](#-notes-for-team-lead) + [FAQ](#common-team-lead-questions) | 15 min |
+| **Git Workflow** | [🔄 Git Workflow](#-git-workflow) | 10 min |
+| **API Reference** | [🌐 REST API](#-rest-api-endpoints) | 5 min |
+| **Troubleshooting** | [🐛 Troubleshooting](#-troubleshooting) | As needed |
 
-The workshop starts with a basic application. Teams then add search, status filtering, task statistics, and visual improvements.
+---
 
-**Storage:** Tasks are stored in server memory. Refreshing the browser does not erase them, but restarting the server resets them. There is no database or user authentication.
-
-## Technology
-
-| Technology | Purpose |
-|---|---|
-| JavaScript | Application logic in the browser and server |
-| Node.js | Runs JavaScript on the server |
-| Express | Serves the page and handles API requests |
-| HTML | Defines the page structure |
-| CSS | Styles the page |
-| dotenv | Loads local configuration from `.env` |
-| nodemon | Restarts the server during development |
-| Git and GitHub | Version control and collaboration |
-| GitHub Copilot | Helps generate, explain, and debug code |
-
-## Prerequisites
-
-Install:
-- Node.js LTS, including npm.
-- Git.
-- Visual Studio Code.
-- A modern browser.
-
-You also need a GitHub account and access to GitHub Copilot in VS Code.
-
-Check your installation:
+## ⚡ Quick Start (2 Minutes)
 
 ```bash
-node --version
-npm --version
-git --version
-```
-
-Each command should display a version number.
-
-## Getting Started
-
-### 1. Clone the repository
-
-Replace the example URL with this repository's URL:
-
-```bash
-git clone https://github.com/YOUR-OWNER/YOUR-REPOSITORY.git
-cd YOUR-REPOSITORY
-```
-
-Open the cloned folder in VS Code.
-
-### 2. Install packages
-
-```bash
+# 1. Install dependencies
 npm install
-```
 
-This installs the dependencies declared in `package.json`.
+# 2. Create environment file
+cp .env.example .env
 
-### 3. Configure the port
-
-Copy `.env.example` to a new file named `.env` in the project root.
-
-Its contents should be:
-
-```dotenv
-PORT=3000
-```
-
-Do not commit `.env`. Commit `.env.example` so teammates know which settings are needed.
-
-### 4. Start the application
-
-For development, with automatic server restarts:
-
-```bash
+# 3. Start the application
 npm run dev
+
+# 4. Open browser
+# → http://localhost:3000
 ```
 
-To run without automatic restarts:
+✅ Application is running! You should see the Task Board dashboard.
 
-```bash
-npm start
+---
+
+## 📋 What You're Building
+
+**Team Task Board** is a task management application where:
+- Users create, edit, delete, and organize tasks
+- Each task has: title, description, status (todo/done), priority (low/medium/high)
+- Tasks are saved to a JSON file (no database needed)
+- 7 team members each build one feature independently
+- Features merge together through Git workflow
+
+---
+
+## 🏗️ Application Architecture
+
+The application follows a **professional 3-layer architecture** pattern:
+
+```
+┌──────────────────────────────────┐
+│   Frontend (UI Layer)            │
+│   • HTML structure               │
+│   • CSS styling                  │
+│   • 7 JavaScript features        │
+│     (team members build these)   │
+└──────────────────────────────────┘
+            ↓↑ REST API
+┌──────────────────────────────────┐
+│   Backend (Server Layer)         │
+│   • Express server               │
+│   • API endpoints                │
+│   • Request handlers             │
+└──────────────────────────────────┘
+            ↓↑ Read/Write
+┌──────────────────────────────────┐
+│   Services & Data Layer          │
+│   • Business logic               │
+│   • JSON file storage            │
+└──────────────────────────────────┘
 ```
 
-Open:
+**Why This Architecture?**
+- Professional separation of concerns
+- Mirrors real-world applications
+- Easy to test and maintain
+- Scalable as the app grows
+- Shows industry best practices
 
-```text
-http://localhost:3000
+---
+
+## 📁 Project Structure
+
 ```
-
-Stop the server with **Ctrl+C** in the terminal.
-
-**Note:** nodemon restarts the server when files change. Refresh the browser yourself to see page changes.
-
-## Project Structure
-
-```text
-task-board/
-├── public/
-│   ├── index.html             # Page structure
+Team-Task-Board/
+├── src/                                # Backend code (DO NOT MODIFY)
+│   ├── server.js                       # Express server entry point
+│   ├── services/
+│   │   └── taskService.js              # Business logic for tasks
+│   ├── controllers/
+│   │   └── taskController.js           # HTTP request handlers
+│   └── routes/
+│       └── taskRoutes.js               # API endpoint definitions
+│
+├── public/                             # Frontend code
+│   ├── index.html                      # Main HTML page (ready)
 │   ├── css/
-│   │   └── styles.css         # Page appearance
+│   │   └── styles.css                  # Styling (ready)
 │   └── js/
-│       ├── app.js            # Browser events and API calls
-│       └── features/
-│           ├── search.js
-│           ├── status-filter.js
-│           └── summary.js
-├── server.js                  # Express server and API routes
-├── tasks.js                   # Task class and in-memory storage
-├── package.json               # Dependencies and commands
-├── package-lock.json          # Resolved dependency versions
-├── .env.example               # Example configuration
-├── .gitignore                 # Files excluded from Git
-└── README.md
+│       ├── app.js                      # Core app logic (DO NOT MODIFY)
+│       └── features/                   # Features (team builds these)
+│           ├── search.js               # Feature 1: Search tasks
+│           ├── status-filter.js        # Feature 2: Filter by status
+│           ├── priority-display.js     # Feature 3: Show priority colors
+│           ├── priority-selector.js    # Feature 4: Set task priority
+│           ├── task-edit.js            # Feature 5: Edit task modal
+│           ├── task-delete.js          # Feature 6: Delete with modal
+│           └── status-toggle.js        # Feature 7: Toggle task status
+│
+├── data/
+│   └── tasks.json                      # Persistent data storage
+│
+├── package.json                        # Dependencies and npm scripts
+├── .env.example                        # Environment variables template
+├── .gitignore                          # Files excluded from Git
+├── FEATURES.md                         # Detailed feature requirements
+└── README.md                           # This file
 ```
 
-After installation, `node_modules/` contains downloaded packages. Do not edit or commit this folder.
+---
 
-## How the Application Works
+## 🛠️ Technology Stack
 
-```text
-User submits a task
-        |
-        v
-Browser JavaScript sends POST /api/tasks
-        |
-        v
-Express receives the request
-        |
-        v
-Server validates and stores the task
-        |
-        v
-Server sends a JSON response
-        |
-        v
-Browser updates the displayed task list
-```
+| Technology | Purpose | Version |
+|---|---|---|
+| **Node.js** | JavaScript runtime | 14+ |
+| **Express** | Web framework for HTTP routing | 4.18+ |
+| **UUID** | Generate unique task IDs | 9.0+ |
+| **dotenv** | Load environment variables | 16.0+ |
+| **nodemon** | Auto-restart server (development only) | 2.0+ |
 
-The browser is the **client**. The Node.js application is the **server**.
+---
 
-`localhost` means your computer. Port `3000` is where this application listens for requests.
+## 🌐 REST API Endpoints
 
-## API
+All endpoints are **complete and ready** for your frontend team to use:
 
-### GET /api/tasks
+| Method | Endpoint | Purpose |
+|--------|----------|---------|
+| `GET` | `/api/health` | Server health check |
+| `GET` | `/api/tasks` | Get all tasks |
+| `POST` | `/api/tasks` | Create new task (`title`, optional `description`, optional `priority`) |
+| `GET` | `/api/tasks/:id` | Get specific task by ID |
+| `PUT` | `/api/tasks/:id` | Update task (title, description, status, priority — validated) |
+| `DELETE` | `/api/tasks/:id` | Delete task |
+| `GET` | `/api/tasks/search/:query` | Search tasks by title/description |
+| `GET` | `/api/tasks/stats` | Get task statistics (total, completed, etc.) |
 
-Returns the task list as JSON.
+**Base URL**: `http://localhost:3000`
 
-Example task:
-
+**Response Format** (all endpoints):
 ```json
 {
-  "id": "example-task-id",
-  "title": "Prepare workshop slides",
-  "status": "todo"
+  "success": true,
+  "data": { /* task object or array */ },
+  "message": "Operation successful"
 }
 ```
 
-### POST /api/tasks
+---
 
-Creates a task.
+## 👥 Team Assignments (7 Features)
 
-Example request body:
+Each team member builds **one complete feature** independently:
+
+| Member | Feature | File | Difficulty | Lines of Code |
+|--------|---------|------|------------|---------------|
+| 1 | 🔍 Search Functionality | `search.js` | ⭐ Easy | 50-100 |
+| 2 | 📋 Status Filter | `status-filter.js` | ⭐ Easy | 50-100 |
+| 3 | 🎨 Priority Display | `priority-display.js` | ⭐ Easy | 30-60 |
+| 4 | 🎯 Priority Selector | `priority-selector.js` | ⭐⭐ Medium | 100-150 |
+| 5 | ✏️ Task Edit Modal | `task-edit.js` | ⭐⭐ Medium | 150-200 |
+| 6 | 🗑️ Task Delete Modal | `task-delete.js` | ⭐⭐ Medium | 150-200 |
+| 7 | ✅ Status Toggle | `status-toggle.js` | ⭐ Easy | 50-100 |
+
+**Key Points for Team Members**:
+- ✅ **Backend is complete** - You only build the frontend
+- ✅ **Features are independent** - Work simultaneously without conflicts
+- ✅ **Starter templates provided** - Each file has TODO comments guiding you
+- ✅ **Full API access** - All 8 endpoints ready for your features
+- ✅ **Learn Git workflow** - Create branches, commits, and pull requests
+
+---
+
+## 📖 Detailed Feature Requirements
+
+**→ See `FEATURES.md` for complete feature specifications**
+
+Each feature has:
+- Clear objective and requirements
+- Acceptance criteria (testing checklist)
+- API endpoints to use
+- Simple implementation hints
+- Common mistakes to avoid
+- Testing instructions
+
+---
+
+## 🔐 Backend Status & Team Scope
+
+### ✅ Backend is 100% Complete
+- Express server fully configured
+- All 8 API endpoints implemented and tested
+- Business logic complete
+- JSON data persistence working
+- Error handling in place
+- **Status**: Production-ready, locked for modifications
+
+### ❌ Do NOT Modify Backend Code
+Team members should **NOT change**:
+- `src/server.js`
+- `src/services/taskService.js`
+- `src/controllers/taskController.js`
+- `src/routes/taskRoutes.js`
+
+**Why?**
+1. Backend is complete and working
+2. Features only need frontend work
+3. Modifying backend could break other features
+4. Learning focus is frontend/UI development
+5. Easier merge/conflict resolution
+
+### ✅ Team Modifies Frontend Only
+You can modify:
+- `public/js/features/*.js` (required - build your features here)
+- `public/index.html` (optional - add elements if needed)
+- `public/css/styles.css` (optional - enhance styling)
+
+---
+
+## 📚 For Each Team Member
+
+### Before Starting
+
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd Team-Task-Board
+   ```
+
+2. **Install dependencies**
+   ```bash
+   npm install
+   ```
+
+3. **Read documentation** (20 minutes total):
+   - This README.md (architecture, tech stack)
+   - FEATURES.md → Your specific feature section
+   - Look at your feature file (e.g., `search.js`)
+
+4. **Create a feature branch**
+   ```bash
+   git checkout -b feature/member1-search
+   ```
+
+5. **Start the development server**
+   ```bash
+   npm run dev
+   ```
+
+6. **Open in browser**: `http://localhost:3000`
+
+### During Development
+
+Each feature file has:
+- ✅ **Clear goal** - What you need to build
+- ✅ **What you need to do** - Step-by-step instructions in English
+- ✅ **Acceptance criteria** - Testing checklist
+- ✅ **Implementation hints** - Hints (not code examples)
+- ✅ **TODO comments** - Exact locations where you code
+- ✅ **Testing instructions** - How to verify it works
+- ✅ **Common mistakes** - What to avoid
+
+**Key Rule**: After making changes, call `renderTasks()` to refresh the UI.
+
+### After Completing Your Feature
+
+1. **Test thoroughly** using the acceptance criteria
+2. **Create commits** with clear messages
+   ```bash
+   git add .
+   git commit -m "Feature: Search functionality - implement search bar and results"
+   ```
+3. **Push to your branch**
+   ```bash
+   git push origin feature/memberX-featurename
+   ```
+4. **Create a Pull Request (PR)** on GitHub
+   - Add description of changes
+   - Reference the feature file
+5. **Wait for code review** (team lead will review)
+6. **Address feedback** if any
+7. **Merge to main branch** once approved
+
+---
+
+## 🚀 npm Scripts
+
+| Script | Command | Purpose |
+|--------|---------|---------|
+| **dev** | `npm run dev` | Start server with auto-reload (development) |
+| **start** | `npm start` | Start server without auto-reload (production) |
+
+**During Development**:
+```bash
+npm run dev    # Recommended - auto-restarts on file changes
+```
+
+**For Testing**:
+```bash
+npm start      # Single run, then stops
+```
+
+---
+
+## 🔄 Git Workflow
+
+### Complete Git Flow for Each Feature
+
+```
+1. Create branch
+   git checkout -b feature/memberX-featurename
+
+2. Make changes to your feature file
+   public/js/features/your-feature.js
+
+3. Create commits as you work
+   git add .
+   git commit -m "Clear message about your changes"
+
+4. Push to GitHub
+   git push origin feature/memberX-featurename
+
+5. Create Pull Request (PR) on GitHub
+   - Add description
+   - Request review
+
+6. Address feedback and make updates
+   git add .
+   git commit -m "Address PR feedback"
+   git push origin feature/memberX-featurename
+
+7. Merge to main branch
+   (Team lead or maintainer clicks "Merge PR")
+
+8. Pull latest changes locally
+   git checkout main
+   git pull origin main
+```
+
+### Git Best Practices
+
+✅ **DO**:
+- Create a new branch for your feature
+- Write clear commit messages
+- Push regularly (don't work offline for weeks)
+- Create small, focused commits
+- Ask questions if unsure
+
+❌ **DON'T**:
+- Modify backend code (`src/` folder)
+- Push directly to main branch
+- Modify other team members' features
+- Commit node_modules or .env
+- Force push without approval
+
+---
+
+## 📊 Task Data Structure
+
+Each task object contains:
 
 ```json
 {
-  "title": "Prepare workshop slides"
+  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "title": "Complete project setup",
+  "description": "Initialize repository and configure tools",
+  "status": "done",
+  "priority": "high",
+  "createdAt": "2024-01-15T10:30:00Z",
+  "updatedAt": "2024-01-15T14:45:00Z"
 }
 ```
 
-Expected behaviour:
-- A valid title creates a task with status `todo`.
-- A successful creation returns HTTP `201`.
-- A missing, non-string, or whitespace-only title returns HTTP `400`.
+**Fields**:
+- `id` - Unique identifier (UUID, generated automatically)
+- `title` - Task name (required)
+- `description` - Detailed description
+- `status` - Either `"todo"` or `"done"`
+- `priority` - One of `"low"`, `"medium"`, or `"high"`
+- `createdAt` - ISO timestamp (auto-set when created)
+- `updatedAt` - ISO timestamp (updated when modified)
 
-The base app does not include editing task statuses. Include sample tasks with both statuses for the filter and summary activities.
+---
 
-## Workshop Plan
+## 🧪 Testing Your Features
 
-### Day 1: Build and Understand
+### Manual Testing Checklist
 
-- Explore VS Code.
-- Initialise a Node.js project.
-- Install packages with npm.
-- Start an Express server.
-- Learn variables, functions, classes, arrays, and modules.
-- Connect the browser to the API.
-- Use breakpoints to inspect a request.
-- Create a team feature branch.
+For each feature, test these scenarios:
 
-### Homework: Build a Team Feature
+1. **Create a task**
+   - Add a task with all fields
+   - Verify it appears in the list
 
-Spend approximately **30–60 minutes** on your assigned feature.
+2. **Your specific feature**
+   - Follow acceptance criteria in FEATURES.md
+   - Test normal cases
+   - Test edge cases (empty input, special characters, etc.)
 
-The shared base includes the necessary page elements and wired-up placeholder functions. Preserve their existing names, parameters, and exports.
+3. **Other features still work**
+   - Don't break existing functionality
+   - Verify create task still works
+   - Verify other features still work
 
-| Team | Feature | File | Acceptance criteria |
-|---|---|---|---|
-| A | Search | `public/js/features/search.js` | Match titles without case sensitivity; blank search returns all tasks |
-| B | Status filter | `public/js/features/status-filter.js` | Support All, To do, and Done |
-| C | Summary | `public/js/features/summary.js` | Display total, completed, and remaining counts, including an empty list |
-| D | Design | `public/css/styles.css` | Improve readability, button clarity, status visibility, and narrow-screen layout |
+4. **Page refresh**
+   - Reload the browser
+   - Verify tasks still appear (data persisted)
 
-Search and status filtering must work together. Summary counts always describe **all tasks**, not only visible results.
+5. **Error cases**
+   - What happens with invalid input?
+   - How does the app respond?
+   - Are errors logged to console?
 
-### Team Rules
+---
 
-- Use one feature branch per team.
-- Change only your assigned files.
-- Do not change the API or task property names.
-- Do not add packages or refactor unrelated code.
-- Do not commit `.env` or `node_modules/`.
-- Review and run Copilot-generated code before committing.
-- Push your branch, but do not merge it before Day 2.
+## 🐛 Troubleshooting
 
-Bring:
-- A screenshot of your feature.
-- Two examples you checked, including an edge case.
-- A short explanation of your changes.
-- Any questions or difficulties.
+### "npm: command not found"
+Install Node.js from https://nodejs.org/
 
-### Day 2: Review and Combine
+### "Port 3000 already in use"
+Another app is using port 3000. Either:
+- Close the other app, or
+- Change PORT in `.env` file
 
-- Demonstrate each team's feature.
-- Open pull requests into `main`.
-- Review the changed code.
-- Leave feedback and update a pull request.
-- Approve and merge contributions.
-- Pull the combined application locally.
-- Demonstrate a prepared merge conflict.
-- Introduce CI and, if time permits, deployment.
+### "Module not found" error
+Run `npm install` to install dependencies
 
-## Git Workflow
+### "Cannot find module 'express'"
+Delete `node_modules` folder and run `npm install` again
 
-Before starting, make sure your working tree has no unfinished changes:
+### Tasks don't save after refresh
+Verify `data/tasks.json` file exists and is writable
 
-```bash
-git status
-git switch main
-git pull origin main
-```
+### Feature not working
+1. Check browser console for errors (F12)
+2. Check server console for errors
+3. Verify API endpoint is correct
+4. Check if `renderTasks()` is called after changes
+5. Verify backend is running
 
-Create your assigned branch. For example:
+---
 
-```bash
-git switch -c feature/search
-```
+## 📞 Getting Help
 
-After implementing and checking the feature:
+### For Technical Issues
+1. Check the console for error messages (F12 in browser)
+2. Read your feature file carefully (has hints!)
+3. Check FEATURES.md for your feature
+4. Ask team lead or other team members
 
-```bash
-git status
-git add public/js/features/search.js
-git commit -m "Add task title search"
-git push -u origin feature/search
-```
+### For Git Issues
+Refer to Git workflow section above, or ask team lead
 
-Replace the branch name and file path with those assigned to your team.
+### For Backend Issues
+Report to team lead - backend should not be modified
 
-On Day 2, open a pull request on GitHub with:
-- A description of what changed.
-- How you checked it.
-- A screenshot if the appearance changed.
+---
 
-After your changes are committed and the pull request is merged:
+## 🎓 Learning Outcomes
 
-```bash
-git switch main
-git pull origin main
-```
+By completing this project, you'll learn:
 
-**Remember:** A commit records changes locally. A push shares commits on GitHub. A pull request proposes merging them into another branch.
+✅ **Frontend Development**
+- HTML structure
+- CSS styling and responsive design
+- Vanilla JavaScript (no frameworks)
+- DOM manipulation
+- Event handling
+- API integration
 
-## Working with Copilot
+✅ **Backend Concepts**
+- Node.js and Express basics
+- REST API design
+- Request/response handling
+- Data persistence
+- Error handling
 
-Use small, specific requests that explain the expected behaviour and boundaries.
+✅ **Professional Development**
+- 3-layer architecture pattern
+- Code organization and structure
+- Separation of concerns
+- Modular code design
 
-Example:
+✅ **Git & Collaboration**
+- Creating branches
+- Making commits
+- Creating pull requests
+- Handling merge conflicts
+- Code review process
+- Working with a team
 
-> Implement case-insensitive task title search in
-> public/js/features/search.js. Preserve the existing function
-> signature. Empty or whitespace-only searches should return all
-> tasks. Do not mutate the input array, edit other files, install
-> packages, or refactor unrelated code. Explain your changes.
+✅ **Debugging & Problem Solving**
+- Reading error messages
+- Using browser dev tools
+- Logging and debugging
+- Testing your code
 
-Useful follow-up prompts:
-- “Explain this function in beginner-friendly language.”
-- “What happens when the task list is empty?”
-- “Help me understand this error before changing the code.”
-- “Suggest examples I should check manually.”
+---
 
-Never paste passwords, tokens, confidential data, or other secrets into prompts.
+## 🎯 Project Timeline
 
-## Debugging
+**Phase 1 (1-2 weeks)**: Team builds 7 features
+- Each member works independently on their feature
+- Features merge through Git workflow
+- Learning focuses on frontend, Git, and teamwork
 
-1. Stop any running server.
-2. Open the VS Code Command Palette.
-3. Select **Debug: Create JavaScript Debug Terminal**.
-4. Run `npm start` in that terminal.
-5. Set a breakpoint inside the task-creation function.
-6. Submit a task in the browser.
-7. Inspect variables, step through the code, and continue execution.
+**Phase 2 (Optional, Future)**: Backend extensions
+- If team wants advanced features (auth, categories, etc.)
+- Backend can be extended
+- More learning opportunities
 
-Use browser Developer Tools → **Network** to inspect API requests and responses.
+---
 
-## Troubleshooting
+## 📄 Additional Documentation
 
-| Problem | What to check |
-|---|---|
-| `node` or `npm` is not recognised | Install Node.js LTS and restart VS Code |
-| A package cannot be found | Run `npm install` in the folder containing `package.json` |
-| Port is already in use | Stop your other server, or change `PORT` in `.env` and restart |
-| Browser cannot connect | Confirm the server is running and use the port shown in the terminal |
-| Messages disappear | Restarting the server resets in-memory data |
-| Changes are not visible | Save the files, check terminal errors, and refresh the browser |
-| GitHub rejects a push | Check repository access and which account Git is authenticating with |
+- **FEATURES.md** - Detailed feature requirements and specifications
+
+---
+
+## ✅ Project Checklist
+
+Before sharing with your team:
+
+- [x] Backend code complete (Express, API endpoints, services)
+- [x] Frontend UI complete (HTML, CSS, app.js)
+- [x] Feature starter templates ready (7 files with TODOs)
+- [x] Package dependencies configured
+- [x] .env.example created
+- [x] .gitignore properly configured
+- [x] README.md (this file) complete and comprehensive
+- [x] FEATURES.md with detailed feature specs
+- [x] Application tested and working
+- [x] Repository ready to push
+
+---
+
+## 📝 Notes for Team Lead
+
+### Recommended First Steps
+
+1. **Push to GitHub**
+   ```bash
+   git add .
+   git commit -m "Initial commit: Complete Team Task Board project"
+   git push origin main
+   ```
+
+2. **Share with team**
+   - Send GitHub repository link
+   - Each member clones the repo
+   - Each member reads this README.md
+
+3. **Kick-off meeting** (30 minutes)
+   - Explain the project and learning goals
+   - Assign each member their feature
+   - Demo how the app works
+   - Walk through Git workflow expectations
+
+4. **Monitor progress**
+   - Check GitHub for PRs
+   - Review code and provide feedback
+   - Help with merge conflicts
+   - Guide learning, don't just fix issues
+
+### Common Team Lead Questions
+
+**Q: Can team members modify the backend?**  
+A: No - backend is locked. Features only use frontend code.
+
+**Q: What if two members have merge conflicts?**  
+A: Conflicts shouldn't happen (independent features), but if they do, guide resolution.
+
+**Q: What if a member can't finish their feature?**  
+A: That's okay - project teaches learning, not perfection. Help them understand and try again.
+
+**Q: Can team members help each other?**  
+A: Yes! Collaboration is good. But each member should code their own feature.
+
+---
+
+## 📄 License
+
+This is a learning project. Use freely for educational purposes.
+
+---
+
+**Last Updated**: 2026-12-15  
+**Status**: ✅ Ready for Team  
+**Next Step**: Push to GitHub and share with team members! 🚀
