@@ -1,0 +1,28 @@
+{
+  "name": "team-task-board",
+  "version": "1.0.0",
+  "description": "A team learning project: build a task management application with proper architecture and Git collaboration",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "node",
+    "express",
+    "git",
+    "learning",
+    "collaboration"
+  ],
+  "author": "Team",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "dotenv": "^16.0.3",
+    "uuid": "^9.0.0"
+  },
+  "devDependencies": {
+    "nodemon": "^2.0.20"
+  }
+}
